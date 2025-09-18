@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Safe Route Finder – Chandra</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    #map { height: 400px; border-radius: 12px; margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛣️ Safe Route Finder</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Find the Safest Route</h2>
+      <p class="muted">Demo: Shortest route vs Safe route with well-lit checkpoints.</p>
+
+      <div id="map"></div>
+    </div>
+  </main>
+
+  <footer>
+    <p>Demo Only – Routes are simulated</p>
+  </footer>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Initialize map
+    var map = L.map('map').setView([12.9716, 77.5946], 13); // Bengaluru coords (demo)
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+    }).addTo(map);
+
+    // Start & Destination
+    var start = [12.9716, 77.5946];  // MG Road
+    var dest = [12.9352, 77.6245];   // Koramangala
+
+    // Markers
+    L.marker(start).addTo(map).bindPopup("Start: MG Road").openPopup();
+    L.marker(dest).addTo(map).bindPopup("Destination: Koramangala");
+
+    // Shortest route (red polyline)
+    var shortestRoute = [
+      [12.9716, 77.5946],
+      [12.9650, 77.6100],
+      [12.9500, 77.6180],
+      [12.9352, 77.6245]
+    ];
+    L.polyline(shortestRoute, {color: 'red', weight: 4}).addTo(map).bindPopup("Shortest Route");
+
+    // Safe route with checkpoints (green polyline)
+    var safeRoute = [
+      [12.9716, 77.5946],
+      [12.9750, 77.6050], // Safe checkpoint 1
+      [12.9600, 77.6150], // Safe checkpoint 2
+      [12.9400, 77.6200], // Safe checkpoint 3
+      [12.9352, 77.6245]
+    ];
+    L.polyline(safeRoute, {color: 'green', weight: 4}).addTo(map).bindPopup("Safe Route");
+
+    // Highlight safe checkpoints
+    var safePoints = [
+      [12.9750, 77.6050],
+      [12.9600, 77.6150],
+      [12.9400, 77.6200]
+    ];
+    safePoints.forEach(p => {
+      L.circleMarker(p, {radius: 6, color: 'blue'}).addTo(map).bindPopup("Safe Checkpoint");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<script>
+  let recognition;
+  const status = document.getElementById("status");
+
+  if ('webkitSpeechRecognition' in window) {
+    recognition = new webkitSpeechRecognition();
+    recognition.continuous = true;   // keep listening
+    recognition.interimResults = false;
+    recognition.lang = "en-US";
+
+    recognition.onstart = () => {
+      status.textContent = "🎤 Listening... say 'help', 'sos' or 'save me'";
+    };
+
+    recognition.onerror = (event) => {
+      status.textContent = "❌ Error: " + event.error;
+    };
+
+    recognition.onend = () => {
+      status.textContent = "Listening stopped. Click Start again.";
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = event.results[event.results.length - 1][0].transcript.toLowerCase();
+      status.textContent = `✅ You said: "${transcript}"`;
+
+      if (transcript.includes("help") || transcript.includes("sos") || transcript.includes("save me")) {
+        triggerSOS();
+      }
+    };
+  } else {
+    status.textContent = "❌ Speech Recognition not supported in this browser.";
+  }
+
+  document.getElementById("startBtn").addEventListener("click", () => {
+    if (recognition) recognition.start();
+  });
+
+  function triggerSOS() {
+    status.textContent = "🚨 SOS Triggered! Fetching location...";
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          status.textContent = `🚨 SOS! Location ready: ${lat}, ${lon}`;
+
+          const phoneNumber = "911234567890"; // Replace with your contact
+          const message = `🚨 SOS Alert! I need help. My location: https://www.google.com/maps?q=${lat},${lon}`;
+
+          window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, "_blank");
+        },
+        err => {
+          status.textContent = "❌ Error fetching location: " + err.message;
+        }
+      );
+    } else {
+      status.textContent = "❌ Geolocation n

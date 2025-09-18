@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fake Call – Chandra</title>
+  <link rel="stylesheet" href="fakecall.css" />
+</head>
+<body>
+  <header>
+    <h1>📲 Fake Call</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="card demo">
+      <h2>Trigger a Fake Call</h2>
+      <p class="muted">Use this to simulate an incoming call that you can accept — helpful in uncomfortable situations.</p>
+
+      <div class="controls">
+        <button id="triggerBtn" class="btn sos">Trigger Fake Call</button>
+        <button id="autoTriggerBtn" class="btn primary">Auto Fake Call (5s delay)</button>
+      </div>
+
+      <p class="muted small">Note: This is a client-side demo. You can customize caller name & message below.</p>
+
+      <div class="config">
+        <label>Caller name: <input id="callerName" type="text" value="John (Fake Caller)"></label>
+        <label>Phone label: <input id="callerLabel" type="text" value="Private Number"></label>
+      </div>
+    </div>
+  </main>
+
+  <!-- Incoming call modal -->
+  <div id="incomingModal" class="modal hidden" role="dialog" aria-live="assertive">
+    <div class="call-card">
+      <div class="caller">
+        <div class="avatar">📞</div>
+        <div>
+          <div id="modalCallerName" class="caller-name">John Doe</div>
+          <div id="modalCallerLabel" class="caller-label">Unknown</div>
+        </div>
+      </div>
+
+      <div class="call-actions">
+        <button id="acceptBtn" class="btn accept">Accept</button>
+        <button id="declineBtn" class="btn decline">Decline</button>
+      </div>
+
+      <div id="callStatus" class="call-status muted">Ringing…</div>
+    </div>
+  </div>
+
+  <footer>
+    <p class="muted">Demo Only — No real calls are made.</p>
+  </footer>
+
+  <script>
+    // Elements
+    const triggerBtn = document.getElementById('triggerBtn');
+    const autoTriggerBtn = document.getElementById('autoTriggerBtn');
+    const incomingModal = document.getElementById('incomingModal');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const declineBtn = document.getElementById('declineBtn');
+    const callStatus = document.getElementById('callStatus');
+    const modalCallerName = document.getElementById('modalCallerName');
+    const modalCallerLabel = document.getElementById('modalCallerLabel');
+    const callerNameInput = document.getElementById('callerName');
+    const callerLabelInput = document.getElementById('callerLabel');
+
+    // Audio helpers (ringtone oscillator)
+    let audioCtx = null;
+    let ringtoneOsc = null;
+    let ringtoneGain = null;
+    let ringing = false;
+    let autoEndTimeout = null;
+
+    function startRingtone() {
+      if (ringing) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      ringtoneOsc = audioCtx.createOscillator();
+      ringtoneGain = audioCtx.createGain();
+      // Create a two-tone ringtone (simulate by quickly changing frequency)
+      ringtoneOsc.type = 'sine';
+      ringtoneOsc.frequency.value = 900;
+      ringtoneGain.gain.value = 0;
+      ringtoneOsc.connect(ringtoneGain);
+      ringtoneGain.connect(audioCtx.destination);
+      ringtoneOsc.start();
+
+      // Ramp up volume and alternate tone for simple ringtone
+      ringing = true;
+      let toneOn = true;
+      ringtoneGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime);
+      ringtoneGain.gain.linearRampToValueAtTime(0.6, audioCtx.currentTime + 0.02);
+
+      // Two-tone pattern using interval
+      ringtoneOsc._interval = setInterval(() => {
+        if (!ringing) return;
+        ringtoneOsc.frequency.setValueAtTime(toneOn ? 900 : 1100, audioCtx.currentTime);
+        toneOn = !toneOn;
+      }, 350);
+    }
+
+    function stopRingtone() {
+      if (!ringing) return;
+      ringing = false;
+      if (ringtoneOsc && ringtoneOsc._interval) clearInterval(ringtoneOsc._interval);
+      if (ringtoneOsc) {
+        try {
+          ringtoneOsc.stop();
+        } catch (e) {}
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch(e){}
+        audioCtx = null;
+      }
+      ringtoneOsc = null;
+      ringtoneGain = null;
+    }
+
+    function showIncomingModal() {
+      modalCallerName.textContent = callerNameInput.value || "Unknown";
+      modalCallerLabel.textContent = callerLabelInput.value || "";
+      incomingModal.classList.remove('hidden');
+      callStatus.textContent = 'Ringing…';
+      startRingtone();
+
+      // auto-decline after 25 seconds to prevent modal forever
+      autoEndTimeout = setTimeout(() => {
+        if (!incomingModal.classList.contains('hidden')) {
+          declineCall();
+        }
+      }, 25000);
+    }
+
+    function hideIncomingModal() {
+      incomingModal.classList.add('hidden');
+      stopRingtone();
+      callStatus.textContent = '';
+      if (autoEndTimeout) { clearTimeout(autoEndTimeout); autoEndTimeout = null; }
+    }
+
+    function acceptCall() {
+      callStatus.textContent = 'Call connected — Playing fake conversation…';
+      stopRingtone();
+
+      // Use SpeechSynthesis to simulate a short fake conversation
+      const utter1 = new SpeechSynthesisUtterance("Hello, this is Mia calling. How are you?");
+      utter1.rate = 0.95;
+      utter1.pitch = 1;
+      utter1.onend = function() {
+        // short pause then fake respondent (using another utterance)
+        const utter2 = new SpeechSynthesisUtterance("Hi, I'm fine. Thank you for calling.");
+        utter2.rate = 0.95;
+        utter2.pitch = 1;
+        utter2.onend = function() {
+          // After conversation, auto-close the call
+          callStatus.textContent = 'Call ended.';
+          setTimeout(hideIncomingModal, 1800);
+        };
+        speechSynthesis.speak(utter2);
+      };
+      speechSynthesis.speak(utter1);
+    }
+
+    function declineCall() {
+      callStatus.textContent = 'Call declined.';
+      hideIncomingModal();
+    }
+
+    // Bindings
+    triggerBtn.addEventListener('click', () => {
+      showIncomingModal();
+    });
+
+    autoTriggerBtn.addEventListener('click', () => {
+      callStatus.textContent = 'Auto-trigger in 5 seconds…';
+      setTimeout(showIncomingModal, 5000);
+    });
+
+    acceptBtn.addEventListener('click', acceptCall);
+    declineBtn.addEventListener('click', declineCall);
+
+    // Allow clicking outside modal to decline
+    incomingModal.addEventListener('click', (e) => {
+      if (e.target === incomingModal) {
+        declineCall();
+      }
+    });
+
+    // Clean up speech on page hide
+    window.addEventListener('pagehide', () => {
+      speechSynthesis.cancel();
+      stopRingtone();
+    });
+  </script>
+</body>
+</html>

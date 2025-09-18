@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safety Survey – Chandra</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>📝 Safety Survey</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="card">
+      <form onsubmit="event.preventDefault(); alert('Survey submitted (demo). Thank you!'); this.reset();">
+        <label>How safe do you feel in your neighborhood?</label>
+        <select required>
+          <option value="">Choose</option>
+          <option>Very Safe</option>
+          <option>Somewhat Safe</option>
+          <option>Not Safe</option>
+        </select>
+
+        <label>Do you use public transport at night?</label>
+        <select required>
+          <option value="">Choose</option>
+          <option>Yes</option>
+          <option>No</option>
+          <option>Sometimes</option>
+        </select>
+
+        <label>What safety features would you like to see?</label>
+        <textarea placeholder="Your suggestions..."></textarea>
+
+        <button type="submit" class="btn primary">Submit Survey</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>Demo Only – No data is stored</p>
+  </footer>
+</body>
+</html>

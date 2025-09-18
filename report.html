@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Incident – Chandra</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>📢 Report Incident</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="card">
+      <form onsubmit="event.preventDefault(); alert('Incident reported (demo). Thank you!'); this.reset();">
+        <input type="text" placeholder="Your Name (optional)">
+        <input type="text" placeholder="Location" required>
+        <select required>
+          <option value="">Select Severity</option>
+          <option>Low</option>
+          <option>Medium</option>
+          <option>High</option>
+        </select>
+        <textarea placeholder="Describe the incident" required></textarea>
+        <input type="file" accept="image/*">
+        <button type="submit" class="btn sos">Submit Report</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <p>Demo Only – No data is stored</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOS with Location – Chandra</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🚨 SOS – Share Location</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="index.html">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Send Emergency Alert</h2>
+      <p class="muted">Press the button to share your live location with a saved contact.</p>
+
+      <button class="btn sos" onclick="sendLocation()">🚨 Send Location</button>
+
+      <p id="status" class="muted"></p>
+    </div>
+  </main>
+
+  <footer>
+    <p>Demo Only – Location shared via WhatsApp link</p>
+  </footer>
+
+  <script>
+    function sendLocation() {
+      const status = document.getElementById('status');
+      if (navigator.geolocation) {
+        status.textContent = "Fetching your location...";
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            status.textContent = "Location ready! Opening WhatsApp...";
+            
+            // Replace with your saved contact’s WhatsApp number (with country code, no + sign)
+            const phoneNumber = "9940526744"; 
+            const message = `🚨 SOS Alert! I need help. My location: https://www.google.com/maps?q=${lat},${lon}`;
+            
+            // Open WhatsApp with pre-filled message
+            window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, "_blank");
+          },
+          err => {
+            status.textContent = "Error fetching location: " + err.message;
+          }
+        );
+      } else {
+        status.textContent = "Geolocation not supported in this browser.";
+      }
+    }
+  </script>
+</body>
+</html>
